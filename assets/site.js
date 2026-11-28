@@ -196,3 +196,72 @@ if (inquiry) {
   });
   inquiry.hidden = false;
 }
+
+const heroCarousel = document.querySelector("[data-hero-carousel]");
+
+if (heroCarousel) {
+  const track = heroCarousel.querySelector("[data-hero-track]");
+  const controls = heroCarousel.querySelector("[data-hero-controls]");
+  const status = heroCarousel.querySelector("[data-hero-status]");
+  const slides = Array.from(track.children);
+  const dots = Array.from(controls.querySelectorAll("[data-hero-index]"));
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let active = 0;
+  let drag = null;
+
+  function nearestSlide() {
+    return Math.min(slides.length - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth)));
+  }
+
+  function syncHero() {
+    const index = nearestSlide();
+    if (index === active) return;
+    dots[active].removeAttribute("aria-current");
+    active = index;
+    dots[active].setAttribute("aria-current", "true");
+    status.textContent = `Ảnh ${active + 1} trên ${slides.length}. ${slides[active].querySelector("figcaption").textContent}`;
+  }
+
+  function showHero(index) {
+    const wrapped = (index + slides.length) % slides.length;
+    const behavior = reducedMotion.matches || wrapped !== index ? "auto" : "smooth";
+    track.scrollTo({ left: slides[wrapped].offsetLeft, behavior });
+  }
+
+  track.addEventListener("scroll", syncHero, { passive: true });
+  controls.querySelectorAll("[data-hero-step]").forEach((button) => button.addEventListener("click", () => {
+    showHero(nearestSlide() + Number(button.dataset.heroStep));
+  }));
+  dots.forEach((button) => button.addEventListener("click", () => showHero(Number(button.dataset.heroIndex))));
+
+  track.addEventListener("keydown", (event) => {
+    const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    showHero(nearestSlide() + direction);
+  });
+
+  track.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    track.setPointerCapture(event.pointerId);
+    drag = { pointerId: event.pointerId, x: event.clientX, scroll: track.scrollLeft, index: nearestSlide() };
+    track.classList.add("is-dragging");
+  });
+  track.addEventListener("pointermove", (event) => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    track.scrollLeft = drag.scroll + drag.x - event.clientX;
+  });
+  function finishDrag(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const distance = event.type === "pointerup" ? drag.x - event.clientX : 0;
+    const step = Math.abs(distance) >= 35 ? Math.sign(distance) : 0;
+    const target = Math.max(0, Math.min(slides.length - 1, drag.index + step));
+    drag = null;
+    track.classList.remove("is-dragging");
+    showHero(target);
+  }
+  track.addEventListener("pointerup", finishDrag);
+  track.addEventListener("pointercancel", finishDrag);
+  track.addEventListener("lostpointercapture", finishDrag);
+  controls.hidden = false;
+}

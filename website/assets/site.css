@@ -134,13 +134,45 @@ summary { cursor: pointer; }
 .hero .btn-outline:hover { border-color: var(--light); }
 .hero a:focus-visible, .booking-banner a:focus-visible, .site-footer a:focus-visible { outline-color: var(--champagne); }
 .hero .btn-row { margin-top: 1.75rem; }
-.hero-visual { overflow: hidden; position: relative; isolation: isolate; min-height: 100%; background: var(--navy-panel); }
-.hero-visual picture, .hero-visual img { height: 100%; width: 100%; }
-.hero-visual img { position: absolute; inset: 0; object-fit: cover; object-position: 53% center; }
-.hero-visual::after { content: ""; position: absolute; inset: auto 0 0; height: 42%; background: linear-gradient(transparent, #111b30da); pointer-events: none; }
-.hero-visual figcaption {
-  position: absolute; z-index: 1; bottom: clamp(18px, 3vw, 43px); right: clamp(18px, 3.2vw, 49px);
-  color: #fff7e5; border-top: 1px solid #e6cf9b91; padding-top: .5rem; font-size: .875rem;
+.hero-visual { overflow: hidden; position: relative; min-height: 100%; background: var(--navy-panel); }
+.hero-track {
+  position: absolute; inset: 0; display: flex; overflow: auto hidden;
+  scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-inline: contain;
+  cursor: grab; user-select: none;
+}
+.hero-track::-webkit-scrollbar { display: none; }
+.hero-track:focus-visible { outline: 2px solid var(--champagne); outline-offset: -4px; }
+.hero-track.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.hero-slide { position: relative; isolation: isolate; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.hero-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 53% center; }
+.hero-slide::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 53%; background: linear-gradient(transparent, #10192cf5);
+  pointer-events: none;
+}
+.hero-slide figcaption {
+  position: absolute; z-index: 1; inset: auto clamp(14px, 3.2vw, 49px) 4.35rem;
+  color: #fff7e5; font-size: .875rem; font-weight: 600; text-align: right;
+}
+.hero-controls {
+  position: absolute; z-index: 1; inset: auto clamp(12px, 3.2vw, 49px) .85rem;
+  display: flex; align-items: center; justify-content: space-between; gap: .45rem;
+}
+.hero-control-buttons, .hero-dots { display: flex; gap: .3rem; align-items: center; }
+.hero-step {
+  min-height: 44px; padding: .35rem .65rem; border: 1px solid #e6cf9ba0;
+  background: #151f35e8; color: #fff7e5; font-size: .875rem; font-weight: 600; white-space: nowrap;
+}
+.hero-step:hover { background: var(--champagne); color: var(--night); }
+.hero-dot { display: grid; place-items: center; width: 22px; height: 44px; padding: 0; border: 0; background: transparent; }
+.hero-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1px solid #fff7e5; background: #10192c80; }
+.hero-dot[aria-current=true]::before, .hero-dot:hover::before { background: var(--champagne); border-color: var(--champagne); }
+.hero-controls button:focus-visible { outline: 2px solid var(--champagne); outline-offset: 2px; }
+.hero-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 365px) {
+  .hero-dots { gap: 0; }
+  .hero-dot { width: 20px; }
+  .hero-step { padding-inline: .38rem; }
+  .hero-controls { inset-inline: 9px; }
 }
 .trust { padding-block: clamp(32px, 4.1vw, 58px); background: var(--sand); border-bottom: 1px solid var(--line); }
 .trust h2 { margin-bottom: clamp(18px, 2vw, 26px); font-size: clamp(1.65rem, 3vw, 2.5rem); }
@@ -326,7 +358,7 @@ dialog::backdrop { background: #0b1326e8; }
   .hero h1 { font-size: clamp(2.9rem, 10vw, 4.6rem); margin-block: .8rem 1rem; }
   .hero .btn-row { margin-top: 1.18rem; }
   .hero-visual { height: clamp(285px, 70vw, 480px); min-height: 0; }
-  .hero-visual img { object-position: center 48%; }
+  .hero-slide img { object-position: center 48%; }
   .partner-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
   .about-grid, .detail-lead, .contact-grid, .story-grid { grid-template-columns: 1fr; }
   .about-photo { max-height: 44vh; aspect-ratio: 1.45; }
