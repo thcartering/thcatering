@@ -1,0 +1,198 @@
+"use strict";
+
+document.documentElement.classList.add("js");
+
+const toggle = document.querySelector(".nav-toggle");
+const navigation = document.querySelector(".nav-links");
+
+if (toggle && navigation) {
+  toggle.addEventListener("click", () => {
+    const open = navigation.classList.toggle("is-open");
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && navigation.classList.contains("is-open")) {
+      navigation.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.focus();
+    }
+  });
+}
+
+const filters = document.querySelector("[data-event-filters]");
+const eventGrid = document.querySelector("[data-event-grid]");
+
+if (filters && eventGrid) {
+  const chips = Array.from(filters.querySelectorAll("[data-category]"));
+  const cards = Array.from(eventGrid.querySelectorAll("[data-event-card]"));
+  const search = filters.querySelector("input[type=search]");
+  const order = filters.querySelector("select");
+  const filterStatus = document.querySelector("[data-filter-status]");
+  const empty = document.querySelector("[data-empty]");
+  let category = "all";
+
+  function normalize(value) {
+    return value.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d");
+  }
+
+  const indexed = cards.map((card) => normalize(card.dataset.search));
+
+  function refresh({ sort = false } = {}) {
+    const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    let found = 0;
+
+    cards.forEach((card, index) => {
+      const matchesCategory = category === "all" || card.dataset.category === category ||
+        (category === "chu-de" && card.dataset.themed === "true");
+      const matchesQuery = terms.every((term) => indexed[index].includes(term));
+      card.hidden = !(matchesCategory && matchesQuery);
+      if (!card.hidden) found += 1;
+    });
+
+    if (sort) {
+      const ordered = order.value === "guests"
+        ? [...cards].sort((first, second) => Number(second.dataset.guests) - Number(first.dataset.guests))
+        : cards;
+      eventGrid.append(...ordered);
+    }
+
+    filterStatus.textContent = found === cards.length
+      ? `${cards.length} sự kiện`
+      : `${found} / ${cards.length} sự kiện`;
+    empty.hidden = found > 0;
+  }
+
+  chips.forEach((chip) => chip.addEventListener("click", () => {
+    category = chip.dataset.category;
+    chips.forEach((item) => item.setAttribute("aria-pressed", String(item === chip)));
+    refresh();
+  }));
+  search.addEventListener("input", () => refresh());
+  order.addEventListener("change", () => refresh({ sort: true }));
+  empty.querySelector("button").addEventListener("click", () => {
+    search.value = "";
+    order.value = "featured";
+    category = "all";
+    chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.category === category)));
+    refresh({ sort: true });
+    search.focus();
+  });
+  filters.hidden = false;
+  filterStatus.hidden = false;
+  refresh();
+}
+
+const dialog = document.querySelector("[data-lightbox]");
+const galleryLinks = Array.from(document.querySelectorAll("[data-gallery] a"));
+
+if (dialog && galleryLinks.length && typeof dialog.showModal === "function") {
+  const image = dialog.querySelector("img");
+  const caption = dialog.querySelector("[data-caption]");
+  const close = dialog.querySelector("[data-close]");
+  const previous = dialog.querySelector("[data-previous]");
+  const next = dialog.querySelector("[data-next]");
+  let index = 0;
+  let opener;
+
+  function show(nextIndex) {
+    if (nextIndex < 0 || nextIndex >= galleryLinks.length) return;
+    index = nextIndex;
+    const link = galleryLinks[index];
+    image.src = link.href;
+    image.alt = link.querySelector("img").alt;
+    caption.textContent = image.alt;
+    previous.disabled = index === 0;
+    next.disabled = index === galleryLinks.length - 1;
+  }
+
+  galleryLinks.forEach((link, position) => link.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    opener = link;
+    show(position);
+    dialog.showModal();
+    close.focus();
+  }));
+  close.addEventListener("click", () => dialog.close());
+  previous.addEventListener("click", () => show(index - 1));
+  next.addEventListener("click", () => show(index + 1));
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") show(index - 1);
+    if (event.key === "ArrowRight") show(index + 1);
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => { if (opener) opener.focus(); });
+}
+
+const inquiry = document.querySelector("[data-inquiry]");
+
+if (inquiry) {
+  const result = document.querySelector("[data-inquiry-result]");
+  const preview = result.querySelector("textarea");
+  const email = result.querySelector("[data-email]");
+  const copyButton = result.querySelector("[data-copy]");
+  const status = result.querySelector("[data-copy-status]");
+  const menu = inquiry.elements.namedItem("menu");
+  const selectedMenu = new URLSearchParams(location.search).get("goi");
+
+  if (Array.from(menu.options).some((option) => option.value === selectedMenu)) {
+    menu.value = selectedMenu;
+  }
+
+  function draft() {
+    const fields = new FormData(inquiry);
+    const get = (name) => String(fields.get(name) || "").trim();
+    const date = get("date").split("-").reverse().join("/");
+    const service = menu.value ? menu.selectedOptions[0].textContent.trim() : "";
+    const lines = [
+      "Tôi muốn được tư vấn tiệc lưu động với thông tin sau.",
+      `Tên liên hệ: ${get("name")}`,
+      get("event") && `Loại sự kiện: ${get("event")}`,
+      date && `Ngày dự kiến: ${date}`,
+      `Địa điểm: ${get("venue")}`,
+      `Số khách: ${get("guests")}`,
+      service && `Thực đơn quan tâm: ${service}`,
+      get("notes") && `Yêu cầu khác: ${get("notes")}`,
+      "Cảm ơn TH Catering."
+    ];
+    return "Chào TH Catering,\n\n" + lines.filter(Boolean).join("\n");
+  }
+
+  inquiry.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = inquiry.elements.namedItem("name");
+    const venue = inquiry.elements.namedItem("venue");
+    if (!name.value.trim() || !venue.value.trim()) {
+      const control = !name.value.trim() ? name : venue;
+      control.setCustomValidity("Vui lòng điền thông tin.");
+      control.reportValidity();
+      return;
+    }
+    const message = draft();
+    const [recipient] = email.href.split("?");
+    email.href = `${recipient}?subject=${encodeURIComponent("Yêu cầu tư vấn tiệc TH Catering")}&body=${encodeURIComponent(message)}`;
+    preview.value = message;
+    result.hidden = false;
+    status.textContent = "";
+    preview.focus();
+  });
+
+  inquiry.addEventListener("input", (event) => {
+    if (typeof event.target.setCustomValidity === "function") event.target.setCustomValidity("");
+    result.hidden = true;
+  });
+
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      status.textContent = "Đã sao chép. Bạn có thể dán nội dung vào Zalo.";
+    } catch {
+      preview.focus();
+      preview.select();
+      status.textContent = "Nội dung đã được chọn. Bạn có thể sao chép bằng phím tắt hoặc menu của thiết bị.";
+    }
+  });
+  inquiry.hidden = false;
+}
