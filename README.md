@@ -8,26 +8,28 @@ Mở `index.html` bằng Chrome, Edge, Firefox hoặc Safari. Giữ nguyên `ass
 
 ## Đăng mã lên GitHub
 
-1. Đăng nhập GitHub, bấm **New repository** và tạo một repository trống có tên `th-catering`. Nếu dùng GitHub Free, chọn **Public** để dùng GitHub Pages.
-2. Giải nén gói website vào một thư mục riêng. Mở Terminal hoặc Git Bash tại thư mục có `index.html`.
-3. Thay `TEN_GITHUB_CUA_BAN` bằng tên tài khoản GitHub của bạn rồi chạy các lệnh dưới đây.
+Kho mã nguồn là [EdwardDo69/thcatering](https://github.com/EdwardDo69/thcatering). Nhánh mặc định hiện tại là `master`.
+
+Trong bản sao cục bộ của kho, đặt các tệp website ở thư mục gốc rồi chạy:
 
 ```bash
-git init -b main
-git add .
-git commit -m "Publish TH Catering website"
-git remote add origin https://github.com/TEN_GITHUB_CUA_BAN/th-catering.git
-git push -u origin main
+git add .nojekyll README.md index.html lien-he.html menu.html su-kien.html assets/ menu/ su-kien/
+git commit -m "Cập nhật website TH Catering"
+git push origin master
 ```
 
-Sau khi tải lên, tab **Code** của repository sẽ hiển thị `index.html`, `assets/`, `menu/` và `su-kien/` ở cấp đầu tiên. Nếu bạn dùng GitHub Desktop, có thể thêm thư mục đã giải nén dưới dạng repository cục bộ, tạo bản commit đầu tiên rồi chọn **Publish repository**.
+Khi chỉ sửa hướng dẫn, dùng `git add README.md` trước khi commit.
 
 ## Bật GitHub Pages và mở website
 
-1. Trong repository, vào **Settings → Pages**.
-2. Ở **Build and deployment → Source**, chọn **Deploy from a branch**.
-3. Chọn nhánh **main** và thư mục **/(root)**, rồi bấm **Save**.
-4. Khi triển khai xong, bấm **Visit site** ở trang **Settings → Pages**. Với tên repository ở trên, địa chỉ sẽ có dạng `https://TEN_GITHUB_CUA_BAN.github.io/th-catering/`.
+**Địa chỉ website sau khi triển khai** [https://edwarddo69.github.io/thcatering/](https://edwarddo69.github.io/thcatering/)
+
+Kho hiện để **Private**. GitHub Free hỗ trợ Pages cho kho **Public**. Nếu muốn giữ kho **Private**, tài khoản cá nhân cần GitHub Pro để bật Pages.
+
+1. Mở [Settings → Pages](https://github.com/EdwardDo69/thcatering/settings/pages) trong kho.
+2. Trong **Build and deployment → Source**, chọn **Deploy from a branch**.
+3. Chọn nhánh **master**, thư mục **/(root)** rồi bấm **Save**.
+4. Theo dõi lần triển khai trong tab [Actions](https://github.com/EdwardDo69/thcatering/actions). Khi hoàn tất, bấm **Visit site** trong **Settings → Pages** hoặc mở địa chỉ website ở trên.
 
 [Hướng dẫn cấu hình nguồn triển khai của GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
