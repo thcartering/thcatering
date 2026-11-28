@@ -296,19 +296,38 @@ select.control {
 .related { margin-top: clamp(35px, 5vw, 75px); border-top: 1px solid var(--line); padding-top: 1.6rem; }
 .related h2 { font-size: clamp(1.6rem, 3vw, 2.5rem); margin-bottom: .65rem; }
 .related a { margin-right: 1rem; margin-bottom: .4rem; }
-dialog {
-  width: min(950px, calc(100% - 28px)); max-height: calc(100% - 28px); padding: 0; border: none;
-  background: var(--night); color: white;
+dialog[data-lightbox] {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+  width: 100%; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  overflow: hidden; overscroll-behavior: contain; background: var(--night); color: white;
 }
-dialog::backdrop { background: #0b1326e8; }
-.lightbox-inner { padding: .8rem; }
-.lightbox-top, .lightbox-bottom { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
-.lightbox-top { margin-bottom: .7rem; justify-content: end; }
-.lightbox-bottom { margin-top: .55rem; }
-.lightbox-image { object-fit: contain; width: 100%; height: min(64vh, 710px); }
-.lightbox-caption { font-size: .875rem; text-align: center; }
-.lightbox-nav { flex: none; font-size: .875rem; padding: .48rem .65rem; min-height: 42px; color: white; background: transparent; border: 1px solid #bba778; }
+dialog[data-lightbox]::backdrop { background: var(--night); }
+html:has(dialog[data-lightbox][open]) { overflow: hidden; }
+.lightbox-inner {
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+.lightbox-image { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+.lightbox-top {
+  position: absolute; z-index: 1;
+  top: max(.6rem, env(safe-area-inset-top));
+  right: max(.6rem, env(safe-area-inset-right));
+}
+.lightbox-bottom {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: .45rem .7rem;
+  padding: .5rem clamp(.6rem, 2vw, 1.25rem) max(.5rem, env(safe-area-inset-bottom));
+}
+.lightbox-caption { font-size: .875rem; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+.lightbox-nav { font-size: .875rem; padding: .48rem .65rem; min-height: 44px; color: white; background: #182745f5; border: 1px solid #bba778; }
+.lightbox-nav:focus-visible { outline-color: var(--champagne); }
 .lightbox-nav:disabled { cursor: default; opacity: .48; }
+@media (max-width: 540px) and (orientation: portrait) {
+  .lightbox-bottom { grid-template-columns: 1fr 1fr; }
+  .lightbox-caption { grid-area: 1 / 1 / 2 / -1; }
+  .lightbox-bottom [data-previous] { justify-self: start; }
+  .lightbox-bottom [data-next] { justify-self: end; }
+}
 .menu-note { background: var(--sand); color: var(--muted); margin-top: 2rem; padding: 1.2rem 1.45rem; }
 .menu-offers { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3.5vw, 64px); }
 .menu-offers article { border-top: 1px solid var(--line); padding-top: 1.1rem; }
