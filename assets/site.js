@@ -94,15 +94,14 @@ if (dialog && galleryLinks.length && typeof dialog.showModal === "function") {
   let index = 0;
   let opener;
 
+  previous.disabled = next.disabled = galleryLinks.length === 1;
+
   function show(nextIndex) {
-    if (nextIndex < 0 || nextIndex >= galleryLinks.length) return;
-    index = nextIndex;
+    index = (nextIndex + galleryLinks.length) % galleryLinks.length;
     const link = galleryLinks[index];
     image.src = link.href;
     image.alt = link.querySelector("img").alt;
     caption.textContent = image.alt;
-    previous.disabled = index === 0;
-    next.disabled = index === galleryLinks.length - 1;
   }
 
   galleryLinks.forEach((link, position) => link.addEventListener("click", (event) => {
