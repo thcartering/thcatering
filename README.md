@@ -8,9 +8,16 @@ Mở `index.html` bằng Chrome, Edge, Firefox hoặc Safari. Giữ nguyên `ass
 
 ## Đăng mã lên GitHub
 
-Kho mã nguồn là [EdwardDo69/thcatering](https://github.com/EdwardDo69/thcatering). Nhánh mặc định hiện tại là `master`.
+Kho mã nguồn dùng nhánh mặc định `master`. [thcartering/thcatering](https://github.com/thcartering/thcatering)
 
-Trong bản sao cục bộ của kho, đặt các tệp website ở thư mục gốc rồi chạy:
+Để tải mã nguồn về máy, chạy:
+
+```bash
+git clone https://github.com/thcartering/thcatering.git
+cd thcatering
+```
+
+Sau khi chỉnh website trong bản sao cục bộ, chạy:
 
 ```bash
 git add .nojekyll README.md index.html lien-he.html menu.html su-kien.html assets/ menu/ su-kien/
@@ -22,14 +29,12 @@ Khi chỉ sửa hướng dẫn, dùng `git add README.md` trước khi commit.
 
 ## Bật GitHub Pages và mở website
 
-**Địa chỉ website sau khi triển khai** [https://edwarddo69.github.io/thcatering/](https://edwarddo69.github.io/thcatering/)
+Địa chỉ mặc định khi GitHub Pages triển khai thành công là [thcartering.github.io/thcatering](https://thcartering.github.io/thcatering/).
 
-Kho hiện để **Private**. GitHub Free hỗ trợ Pages cho kho **Public**. Nếu muốn giữ kho **Private**, tài khoản cá nhân cần GitHub Pro để bật Pages.
-
-1. Mở [Settings → Pages](https://github.com/EdwardDo69/thcatering/settings/pages) trong kho.
+1. Mở phần cài đặt GitHub Pages của repo. [Settings → Pages](https://github.com/thcartering/thcatering/settings/pages)
 2. Trong **Build and deployment → Source**, chọn **Deploy from a branch**.
 3. Chọn nhánh **master**, thư mục **/(root)** rồi bấm **Save**.
-4. Theo dõi lần triển khai trong tab [Actions](https://github.com/EdwardDo69/thcatering/actions). Khi hoàn tất, bấm **Visit site** trong **Settings → Pages** hoặc mở địa chỉ website ở trên.
+4. Theo dõi lần triển khai. Khi hoàn tất, bấm **Visit site** trong **Settings → Pages** hoặc mở địa chỉ website ở trên. [Actions](https://github.com/thcartering/thcatering/actions)
 
 [Hướng dẫn cấu hình nguồn triển khai của GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
