@@ -93,8 +93,11 @@ if (dialog && galleryLinks.length && typeof dialog.showModal === "function") {
   const next = dialog.querySelector("[data-next]");
   let index = 0;
   let opener;
+  let drag = null;
 
   previous.disabled = next.disabled = galleryLinks.length === 1;
+  image.draggable = false;
+  image.classList.toggle("is-draggable", !next.disabled);
 
   function show(nextIndex) {
     index = (nextIndex + galleryLinks.length) % galleryLinks.length;
@@ -115,6 +118,39 @@ if (dialog && galleryLinks.length && typeof dialog.showModal === "function") {
   close.addEventListener("click", () => dialog.close());
   previous.addEventListener("click", () => show(index - 1));
   next.addEventListener("click", () => show(index + 1));
+
+  image.addEventListener("pointerdown", (event) => {
+    if (next.disabled || drag || !event.isPrimary || event.button !== 0) return;
+    image.setPointerCapture(event.pointerId);
+    drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  image.addEventListener("pointermove", (event) => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const horizontal = event.clientX - drag.x;
+    const vertical = event.clientY - drag.y;
+    image.style.transform = Math.abs(horizontal) > Math.abs(vertical)
+      ? `translateX(${horizontal}px)`
+      : "";
+  });
+  function resetDrag() {
+    if (!drag) return;
+    drag = null;
+    image.style.removeProperty("transform");
+  }
+  function finishDrag(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const horizontal = event.clientX - drag.x;
+    const vertical = event.clientY - drag.y;
+    resetDrag();
+    if (event.type !== "pointerup") return;
+    if (Math.abs(horizontal) >= 42 && Math.abs(horizontal) > Math.abs(vertical) * 1.25) {
+      show(index - Math.sign(horizontal));
+    }
+  }
+  image.addEventListener("pointerup", finishDrag);
+  image.addEventListener("pointercancel", finishDrag);
+  image.addEventListener("lostpointercapture", finishDrag);
+
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") show(index - 1);
     if (event.key === "ArrowRight") show(index + 1);
@@ -122,7 +158,10 @@ if (dialog && galleryLinks.length && typeof dialog.showModal === "function") {
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
-  dialog.addEventListener("close", () => { if (opener) opener.focus(); });
+  dialog.addEventListener("close", () => {
+    resetDrag();
+    if (opener) opener.focus();
+  });
 }
 
 const inquiry = document.querySelector("[data-inquiry]");
