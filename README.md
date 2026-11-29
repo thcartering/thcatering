@@ -7,7 +7,6 @@ Website tĩnh tiếng Việt với bốn mục Trang chủ, Sự kiện, Menu ti
 Mở `index.html` bằng Chrome, Edge, Firefox hoặc Safari. Giữ nguyên `assets/`, `su-kien/` và `menu/` bên cạnh tệp này. Website chạy trực tiếp từ thư mục sau khi giải nén.
 
 ## Đăng mã lên GitHub
-
 Kho mã nguồn dùng nhánh mặc định `master`. [thcartering/thcatering](https://github.com/thcartering/thcatering)
 
 Để tải mã nguồn về máy, chạy:
